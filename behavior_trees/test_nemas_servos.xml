@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree" BTCPP_format="4">
+
+  <BehaviorTree ID="MainTree">
+    <Sequence>
+
+      <!-- ============================================
+           NEMA MOTORS TEST
+           Each NEMA: 1000 steps forward, wait, 1000 steps reverse
+           Adjust the wait time based on your stepper speed
+           ============================================ -->
+
+      NEMA EX (excavation)
+      <NemaEx direction="true" steps="1000"/>
+      <Delay delay_msec="3000"><AlwaysSuccess/></Delay>
+      <NemaEx direction="false" steps="1000"/>
+      <Delay delay_msec="3000"><AlwaysSuccess/></Delay>
+
+      <!-- NEMA ES (espectro) -->
+      <NemaEs direction="true" steps="1000"/>
+      <Delay delay_msec="3000"><AlwaysSuccess/></Delay>
+      <NemaEs direction="false" steps="1000"/>
+      <Delay delay_msec="3000"><AlwaysSuccess/></Delay>
+
+      <!-- ============================================
+           NEMA STOP TEST
+           Send a long move and stop it midway
+           ============================================ -->
+
+      <NemaEx direction="true" steps="5000"/>
+      <Delay delay_msec="1000"><AlwaysSuccess/></Delay>
+      <NemaStop target="0"/>
+
+      <!-- ============================================
+           PUMP TEST (H-bridge bomba)
+           PumpMove modes: 0=stop, 1=forward (CW), 2=reverse (CCW)
+           PumpSpwm: signed 16-bit PWM value (10-bit underlying)
+           ============================================ -->
+
+      <!-- Set initial PWM, then test direction modes -->
+      <PumpSpwm pwm="1023" duration_ms="200"/>
+
+      <!-- Forward for 2s -->
+      <PumpMove mode="2" duration_ms="2000"/>
+      <Delay delay_msec="500"><AlwaysSuccess/></Delay>
+
+      <!-- Reverse for 2s -->
+      <PumpMove mode="2" duration_ms="2000"/>
+      <Delay delay_msec="500"><AlwaysSuccess/></Delay>
+
+      <!-- PWM ramp test: low -> mid -> high -->
+      <PumpSpwm pwm="1023" duration_ms="15000"/>
+
+
+    </Sequence>
+  </BehaviorTree>
+
+</root>

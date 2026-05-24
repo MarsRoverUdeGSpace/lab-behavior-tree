@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree" BTCPP_format="4">
+  <BehaviorTree ID="MainTree">
+    <Sequence>
+
+      <!-- Safety stop before starting -->
+      <RcStop target="0"/>
+
+      <!-- 1. Extend nema EX 1000 steps, wait 3s for movement to complete -->
+      <NemaEx direction="true" steps="1000"/>
+      <Delay delay_msec="3000"><AlwaysSuccess/></Delay>
+
+      <!-- Set motor speeds -->
+      <WormVel velocity="50"/>
+      <DrillVel velocity="50"/>
+
+      <!-- 2. Descend worm + drill simultaneously until limitEX fires.
+              ForceSuccess converts the ReactiveSequence FAILURE (limit hit) into SUCCESS
+              so the Parallel can complete cleanly. DrillMove is briefly halted here. -->
+      <Parallel success_count="1" failure_count="1">
+        <ForceSuccess>
+          <ReactiveSequence>
+            <Inverter><LimitEx/></Inverter>
+            <WormMove direction="false" duration_ms="0"/>
+          </ReactiveSequence>
+        </ForceSuccess>
+        <DrillMove direction="true" duration_ms="0"/>
+      </Parallel>
+
+      <!-- 3. Keep drilling at depth for 60s (worm rests at limit, no command needed) -->
+      <DrillMove direction="true" duration_ms="60000"/>
+
+      <!-- 4. Retract worm up for 5s (drill already stopped by step 3 timeout) -->
+      <WormMove direction="true" duration_ms="5000"/>
+
+      <!-- Safety stop before sample deposit -->
+      <RcStop target="0"/>
+
+      <!-- 5. Open dispenser servo -->
+      <SvDispAng angle="180"/>
+
+      <!-- 6. Open cube servo -->
+      <SvCubeAng angle="180"/>
+
+      <!-- 7. Return dispenser servo to start position -->
+      <SvDispAng angle="90"/>
+
+      <!-- 8. Move tray nema (bandeja) -->
+      <NemaBa direction="true" steps="1000"/>
+
+    </Sequence>
+  </BehaviorTree>
+</root>

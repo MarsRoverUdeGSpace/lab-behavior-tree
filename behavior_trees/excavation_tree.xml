@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree" BTCPP_format="4">
+
+  <BehaviorTree ID="MainTree">
+    <Sequence>
+
+      <!-- Initial safety stop -->
+      <RcStop target="0"/>
+
+      <!-- Phase 1: Worm 'false' direction for 4 seconds -->
+      <WormVel velocity="100"/>
+      <WormMove direction="false" duration_ms="5000"/>
+
+      <!-- Phase 2: For 40s, drill spins clockwise while worm cycles up/down
+                    with progressively longer 'down' phases -->
+      <WormVel velocity="100"/>
+      <DrillVel velocity="200"/>
+
+      <DrillMove direction="true" duration_ms="200"/>
+
+      <Parallel success_count="2" failure_count="1">
+
+        <!-- Drill: continuous true direction for 30s -->
+        <DrillMove direction="true" duration_ms="30000"/>
+
+        <!-- Worm: 5 alternating up/down cycles (12.5s total),
+             then explicit stop while drill keeps running -->
+        <Sequence>
+          <WormMove direction="true"  duration_ms="1000"/>
+          <WormMove direction="false" duration_ms="1200"/>
+          <WormMove direction="true"  duration_ms="1000"/>
+          <WormMove direction="false" duration_ms="1200"/>
+          <WormMove direction="true"  duration_ms="1000"/>
+          <WormMove direction="false" duration_ms="1200"/>
+          <WormMove direction="true"  duration_ms="1000"/>
+          <WormMove direction="false" duration_ms="1200"/>
+          <WormMove direction="true"  duration_ms="1000"/>
+          <WormMove direction="false" duration_ms="1200"/>
+
+          <!-- Stop only the worm; drill keeps running -->
+          <RcStop target="1"/>
+        </Sequence>
+
+      </Parallel>
+
+      <!-- Final safety stop -->
+      <RcStop target="0"/>
+
+    </Sequence>
+  </BehaviorTree>
+
+</root>

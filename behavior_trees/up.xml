@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree" BTCPP_format="4">
+
+  <BehaviorTree ID="MainTree">
+    <Sequence>
+
+      <!-- Initial safety stop -->
+      <RcStop target="0"/>
+
+      <!-- Phase 1: Worm 'false' direction for 4 seconds -->
+      <WormVel velocity="100"/>
+      <WormMove direction="false" duration_ms="1000"/>
+
+      <!-- Final safety stop -->
+      <RcStop target="0"/>
+
+    </Sequence>
+  </BehaviorTree>
+
+</root>
